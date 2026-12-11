@@ -183,7 +183,7 @@ Multiple branches help you:
   Fix bugs independently.
   Experiment without breaking stable code.
 
-create branch >> gut branch branch_name
+create branch >> git branch branch_name
     git branch feature/login | branch-1 * it doesn't make any folder/hierarchy structure  just convention
     git branch feature/logout |branch-2 *
     git branch feature | branch-3 * branch- 1,2,3 are different | deleting any branch wont affect others

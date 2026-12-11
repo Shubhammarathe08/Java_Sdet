@@ -1,0 +1,759 @@
+````text
+# Selenium 3 vs Selenium 4 — Complete Side-by-Side
+
+| Area | Selenium 3 | Selenium 4 |
+|---|---|---|
+| Release | 2016 | 2021 |
+| Main protocol | JSON Wire + W3C transition | W3C WebDriver standard |
+| JSON Wire support | Primary/legacy | Removed |
+| W3C WebDriver | Transition | Standard |
+| WebDriver interface | Yes | Mostly unchanged |
+| SearchContext | Yes | Same |
+| WebElement | Yes | Enhanced |
+| RemoteWebDriver | Yes | Enhanced |
+| ChromeDriver | Yes | Enhanced |
+| FirefoxDriver | Yes | Enhanced |
+| EdgeDriver | Yes | Enhanced |
+| SafariDriver | Yes | Enhanced |
+| ChromiumDriver | No | Yes |
+| By | Yes | Mostly unchanged |
+| RelativeLocator | No | Yes |
+| JavascriptExecutor | Yes | Yes |
+| TakesScreenshot | Yes | Yes |
+| WrapsDriver | Yes | Yes |
+| Actions | Yes | Enhanced |
+| WebDriverWait | Yes | Constructor changed |
+| ExpectedConditions | Yes | Mostly unchanged |
+| DesiredCapabilities | Yes | Deprecated |
+| ChromeOptions | Yes | Preferred |
+| FirefoxOptions | Yes | Preferred |
+| EdgeOptions | Yes | Preferred |
+| SafariOptions | Yes | Preferred |
+| DevTools | No | Yes |
+| WebDriver BiDi | No | Evolving support |
+| Selenium Manager | No | Yes |
+| Grid architecture | Older Hub/Node | New architecture |
+| Grid standalone | No | Yes |
+| CDP integration | No | Yes |
+| New window/tab API | No | Yes |
+| Window handling | Yes | Enhanced |
+| Shadow DOM API | Limited/manual JS | getShadowRoot() |
+| Relative element location | No | Yes |
+| Duration API for waits | No | Yes |
+| DOM attribute/property separation | No | Yes |
+
+# 1. Core Interface Hierarchy
+## Selenium 3
+```text
+SearchContext
+├── WebDriver
+│   └── RemoteWebDriver
+│       ├── ChromeDriver
+│       ├── FirefoxDriver
+│       ├── EdgeDriver
+│       └── SafariDriver
+└── WebElement
+````
+
+## Selenium 4
+
+```text
+SearchContext
+├── WebDriver
+│   └── RemoteWebDriver
+│       ├── ChromiumDriver
+│       │   ├── ChromeDriver
+│       │   └── EdgeDriver
+│       ├── FirefoxDriver
+│       └── SafariDriver
+└── WebElement
+```
+
+Important hierarchy difference:
+
+```text
+ChromiumDriver
+├── ChromeDriver
+└── EdgeDriver
+```
+
+# 2. WebDriver Methods
+
+| Method             | Selenium 3 | Selenium 4 |
+| ------------------ | ---------- | ---------- |
+| get()              | Yes        | Yes        |
+| getCurrentUrl()    | Yes        | Yes        |
+| getTitle()         | Yes        | Yes        |
+| getPageSource()    | Yes        | Yes        |
+| getWindowHandle()  | Yes        | Yes        |
+| getWindowHandles() | Yes        | Yes        |
+| close()            | Yes        | Yes        |
+| quit()             | Yes        | Yes        |
+| findElement()      | Yes        | Yes        |
+| findElements()     | Yes        | Yes        |
+| navigate()         | Yes        | Yes        |
+| switchTo()         | Yes        | Yes        |
+| manage()           | Yes        | Yes        |
+| newWindow()        | No         | Yes        |
+
+Selenium 4:
+
+```java
+driver.switchTo().newWindow(WindowType.TAB);
+driver.switchTo().newWindow(WindowType.WINDOW);
+```
+
+# 3. WebElement Methods
+
+| Method              | Selenium 3 | Selenium 4 |
+| ------------------- | ---------- | ---------- |
+| click()             | Yes        | Yes        |
+| sendKeys()          | Yes        | Yes        |
+| clear()             | Yes        | Yes        |
+| submit()            | Yes        | Deprecated |
+| getText()           | Yes        | Yes        |
+| getTagName()        | Yes        | Yes        |
+| getAttribute()      | Yes        | Yes        |
+| getCssValue()       | Yes        | Yes        |
+| isDisplayed()       | Yes        | Yes        |
+| isEnabled()         | Yes        | Yes        |
+| isSelected()        | Yes        | Yes        |
+| getLocation()       | Yes        | Yes        |
+| getSize()           | Yes        | Yes        |
+| getRect()           | Yes        | Yes        |
+| findElement()       | Yes        | Yes        |
+| findElements()      | Yes        | Yes        |
+| getDomAttribute()   | No         | Yes        |
+| getDomProperty()    | No         | Yes        |
+| getAriaRole()       | No         | Yes        |
+| getAccessibleName() | No         | Yes        |
+| getShadowRoot()     | No         | Yes        |
+
+# 4. Selenium 4 DOM APIs
+
+Selenium 3:
+
+```java
+element.getAttribute("value");
+```
+
+Selenium 4:
+
+```java
+element.getDomAttribute("value");
+element.getDomProperty("value");
+element.getAriaRole();
+element.getAccessibleName();
+element.getShadowRoot();
+```
+
+# 5. Shadow DOM
+
+## Selenium 3
+
+Usually manual JavaScript:
+
+```java
+JavascriptExecutor js = (JavascriptExecutor) driver;
+WebElement shadowRoot = (WebElement) js.executeScript(
+    "return arguments[0].shadowRoot",
+    host
+);
+```
+
+## Selenium 4
+
+Native Selenium API:
+
+```java
+SearchContext shadowRoot = host.getShadowRoot();
+WebElement element = shadowRoot.findElement(By.cssSelector(".button"));
+```
+
+Hierarchy:
+
+```text
+WebDriver
+↓
+WebElement
+↓
+getShadowRoot()
+↓
+SearchContext
+↓
+findElement()
+```
+
+# 6. Classic Locators
+
+| Locator                              | Selenium 3 | Selenium 4 |
+| ------------------------------------ | ---------- | ---------- |
+| By.id()                              | Yes        | Yes        |
+| By.name()                            | Yes        | Yes        |
+| By.className()                       | Yes        | Yes        |
+| By.tagName()                         | Yes        | Yes        |
+| By.linkText()                        | Yes        | Yes        |
+| By.partialLinkText()                 | Yes        | Yes        |
+| By.cssSelector()                     | Yes        | Yes        |
+| By.xpath()                           | Yes        | Yes        |
+| No major change to classic locators. |            |            |
+
+# 7. Relative Locators
+
+| Feature                  | Selenium 3 | Selenium 4 |
+| ------------------------ | ---------- | ---------- |
+| Relative Locator         | No         | Yes        |
+| Available relationships: |            |            |
+
+```text
+above()
+below()
+toLeftOf()
+toRightOf()
+near()
+```
+
+Example:
+
+```java
+driver.findElement(
+    RelativeLocator.with(By.tagName("input"))
+        .toRightOf(label)
+);
+```
+
+# 8. By vs RelativeLocator
+
+Selenium 3:
+
+```text
+By
+├── id
+├── name
+├── className
+├── tagName
+├── linkText
+├── partialLinkText
+├── cssSelector
+└── xpath
+```
+
+Selenium 4:
+
+```text
+By
+├── id
+├── name
+├── className
+├── tagName
+├── linkText
+├── partialLinkText
+├── cssSelector
+└── xpath
+RelativeLocator
+├── above
+├── below
+├── leftOf
+├── rightOf
+└── near
+```
+
+# 9. WebDriverWait
+
+## Selenium 3
+
+```java
+new WebDriverWait(driver, 20);
+```
+
+## Selenium 4
+
+```java
+new WebDriverWait(
+    driver,
+    Duration.ofSeconds(20)
+);
+```
+
+Difference:
+
+```text
+Selenium 3 → long seconds
+Selenium 4 → Duration
+```
+
+# 10. Implicit Wait
+
+Selenium 3:
+
+```java
+driver.manage()
+    .timeouts()
+    .implicitlyWait(10, TimeUnit.SECONDS);
+```
+
+Selenium 4:
+
+```java
+driver.manage()
+    .timeouts()
+    .implicitlyWait(
+        Duration.ofSeconds(10)
+    );
+```
+
+Functionality is the same; API changed from `TimeUnit` to `Duration`.
+
+# 11. Other Timeout APIs
+
+| API                | Selenium 3      | Selenium 4 |
+| ------------------ | --------------- | ---------- |
+| implicitlyWait()   | long + TimeUnit | Duration   |
+| pageLoadTimeout()  | long + TimeUnit | Duration   |
+| setScriptTimeout() | long + TimeUnit | Duration   |
+| Example:           |                 |            |
+
+```java
+driver.manage()
+    .timeouts()
+    .pageLoadTimeout(Duration.ofSeconds(30));
+```
+
+# 12. ExpectedConditions
+
+| Condition                                            | Selenium 3 | Selenium 4 |
+| ---------------------------------------------------- | ---------- | ---------- |
+| visibilityOf()                                       | Yes        | Yes        |
+| visibilityOfElementLocated()                         | Yes        | Yes        |
+| presenceOfElementLocated()                           | Yes        | Yes        |
+| elementToBeClickable()                               | Yes        | Yes        |
+| invisibilityOf()                                     | Yes        | Yes        |
+| invisibilityOfElementLocated()                       | Yes        | Yes        |
+| textToBePresentInElement()                           | Yes        | Yes        |
+| alertIsPresent()                                     | Yes        | Yes        |
+| titleContains()                                      | Yes        | Yes        |
+| titleIs()                                            | Yes        | Yes        |
+| frameToBeAvailableAndSwitchToIt()                    | Yes        | Yes        |
+| ExpectedConditions did not undergo a major redesign. |            |            |
+
+# 13. DesiredCapabilities
+
+## Selenium 3
+
+```java
+DesiredCapabilities caps = new DesiredCapabilities();
+caps.setCapability(...);
+```
+
+## Selenium 4
+
+`DesiredCapabilities` is deprecated.
+Preferred:
+
+```text
+ChromeOptions
+FirefoxOptions
+EdgeOptions
+SafariOptions
+```
+
+Example:
+
+```java
+ChromeOptions options = new ChromeOptions();
+options.addArguments("--headless");
+WebDriver driver = new ChromeDriver(options);
+```
+
+# 14. Options Hierarchy
+
+```text
+MutableCapabilities
+├── ChromeOptions
+├── FirefoxOptions
+├── EdgeOptions
+└── SafariOptions
+```
+
+Selenium 4 strongly favors browser-specific Options with W3C capabilities.
+
+# 15. Actions
+
+Actions existed in Selenium 3.
+Selenium 3:
+
+```java
+Actions actions = new Actions(driver);
+actions
+    .moveToElement(element)
+    .click()
+    .perform();
+```
+
+Selenium 4:
+
+```java
+actions
+    .keyDown(Keys.CONTROL)
+    .sendKeys("a")
+    .keyUp(Keys.CONTROL)
+    .perform();
+```
+
+Selenium 4 provides improved W3C input support:
+
+```text
+Mouse
+Keyboard
+Wheel
+Pointer
+```
+
+Example:
+
+```java
+new Actions(driver)
+    .scrollToElement(element)
+    .perform();
+```
+
+Important:
+
+```text
+Actions = NOT new in Selenium 4
+Actions = enhanced in Selenium 4
+```
+
+# 16. Protocol
+
+This is one of the biggest architectural differences.
+
+| Feature               | Selenium 3            | Selenium 4 |
+| --------------------- | --------------------- | ---------- |
+| JSON Wire             | Yes                   | No         |
+| W3C WebDriver         | Transition            | Standard   |
+| Standardized protocol | Partial transition    | Yes        |
+| Capability format     | Legacy + W3C          | W3C        |
+| Element reference     | Legacy possible       | W3C        |
+| Actions               | Legacy/W3C transition | W3C        |
+
+Selenium 3:
+
+```text
+Java
+↓
+Selenium
+↓
+JSON Wire / W3C transition
+↓
+HTTP
+↓
+Driver
+```
+
+Selenium 4:
+
+```text
+Java
+↓
+Selenium Java binding
+↓
+W3C WebDriver
+↓
+HTTP
+↓
+Browser Driver
+↓
+Browser
+```
+
+# 17. Element Reference
+
+Old JSON Wire:
+
+```json
+{
+  "ELEMENT": "abc123"
+}
+```
+
+W3C:
+
+```json
+{
+  "element-6066-11e4-a52e-4f735466cecf": "abc123"
+}
+```
+
+# 18. ChromeDriver Hierarchy
+
+Selenium 3:
+
+```text
+RemoteWebDriver
+└── ChromeDriver
+```
+
+Selenium 4:
+
+```text
+RemoteWebDriver
+└── ChromiumDriver
+    ├── ChromeDriver
+    └── EdgeDriver
+```
+
+# 19. DevTools
+
+Selenium 3:
+
+```text
+DevTools API = No
+```
+
+Selenium 4:
+
+```java
+DevTools devTools =
+    ((ChromeDriver) driver).getDevTools();
+
+devTools.createSession();
+```
+
+Useful areas:
+
+```text
+Network
+Console
+Performance
+Security
+Emulation
+Browser
+```
+
+# 20. CDP
+
+Selenium 4 provides Chromium DevTools Protocol integration.
+
+```text
+Selenium
+↓
+ChromiumDriver
+↓
+CDP
+↓
+Chrome
+```
+
+Important:
+
+```text
+CDP ≠ WebDriver
+WebDriver → standardized browser automation
+CDP → Chromium-specific DevTools functionality
+```
+
+# 21. WebDriver BiDi
+
+Selenium 4 is moving toward WebDriver BiDi.
+Classic WebDriver:
+
+```text
+Client ─────────→ Browser
+       ←─────────
+```
+
+WebDriver BiDi:
+
+```text
+Client ←────────→ Browser
+       events/messages
+```
+
+BiDi enables richer bidirectional communication and browser events.
+
+# 22. Selenium Manager
+
+Selenium 3:
+
+```java
+System.setProperty(
+    "webdriver.chrome.driver",
+    "C:\\drivers\\chromedriver.exe"
+);
+```
+
+Selenium 4:
+
+```java
+WebDriver driver = new ChromeDriver();
+```
+
+Selenium Manager can automatically discover/manage compatible drivers.
+
+| Feature                     | Selenium 3     | Selenium 4        |
+| --------------------------- | -------------- | ----------------- |
+| Driver management           | Usually manual | Selenium Manager  |
+| chromedriver path           | Often required | Often unnecessary |
+| Automatic driver management | No             | Yes               |
+
+# 23. Selenium Grid
+
+Selenium 3:
+
+```text
+Hub
+├── Node
+├── Node
+└── Node
+```
+
+Selenium 4:
+
+```text
+Router
+↓
+Distributor
+↓
+Session Map
+↓
+Node
+↓
+Browser
+```
+
+Other Selenium 4 Grid components:
+
+```text
+New Session Queue
+Event Bus
+```
+
+Standalone:
+
+```bash
+java -jar selenium-server.jar standalone
+```
+
+# 24. Navigation and Window APIs
+
+| Function             | Selenium 3 | Selenium 4 |
+| -------------------- | ---------- | ---------- |
+| navigate().back()    | Yes        | Yes        |
+| navigate().forward() | Yes        | Yes        |
+| navigate().refresh() | Yes        | Yes        |
+| navigate().to()      | Yes        | Yes        |
+| getWindowHandle()    | Yes        | Yes        |
+| getWindowHandles()   | Yes        | Yes        |
+| switchTo().window()  | Yes        | Yes        |
+| newWindow(TAB)       | No         | Yes        |
+| newWindow(WINDOW)    | No         | Yes        |
+
+# 25. Complete API Difference Summary
+
+| Category           | Selenium 3               | Selenium 4          |
+| ------------------ | ------------------------ | ------------------- |
+| WebDriver          | Same                     | Same + additions    |
+| SearchContext      | Same                     | Same                |
+| WebElement         | Core APIs                | Core + DOM APIs     |
+| By                 | 8 major locators         | Same 8              |
+| Relative Locator   | No                       | Yes                 |
+| Shadow DOM         | Manual/JS                | getShadowRoot()     |
+| DOM attribute      | getAttribute()           | getDomAttribute()   |
+| DOM property       | getAttribute()           | getDomProperty()    |
+| ARIA role          | No                       | getAriaRole()       |
+| Accessible name    | No                       | getAccessibleName() |
+| Wait constructor   | long                     | Duration            |
+| Timeout            | TimeUnit                 | Duration            |
+| Actions            | Existing                 | Enhanced W3C        |
+| Capabilities       | DesiredCapabilities      | Options preferred   |
+| Chromium hierarchy | No common ChromiumDriver | ChromiumDriver      |
+| DevTools           | No                       | Yes                 |
+| CDP                | No                       | Yes                 |
+| BiDi               | No                       | Evolving            |
+| Selenium Manager   | No                       | Yes                 |
+| New tab/window     | No                       | Yes                 |
+| Grid               | Legacy architecture      | New architecture    |
+| JSON Wire          | Primary/legacy           | Removed             |
+| W3C                | Transition               | Standard            |
+
+# 26. What Did NOT Change?
+
+Existing Selenium 3 code still works conceptually in Selenium 4:
+
+```java
+driver.findElement(By.id("username"));
+driver.findElement(By.xpath("//button[text()='Login']"));
+element.click();
+element.sendKeys("Shubham");
+driver.get("https://example.com");
+driver.switchTo().frame(frame);
+driver.navigate().back();
+driver.quit();
+```
+
+The core Selenium Java API was not completely rewritten.
+The biggest changes are:
+
+```text
+Protocol
+New APIs
+Deprecated APIs
+Driver management
+Shadow DOM
+Relative Locators
+DevTools/CDP
+BiDi
+Grid
+Timeout signatures
+Capabilities
+```
+
+# 27. Interview Cheat Sheet
+
+```text
+Selenium 3                 Selenium 4
+-----------                -----------
+JSON Wire          →       W3C WebDriver
+Legacy capabilities →     Options
+Manual driver      →       Selenium Manager
+No RelativeLocator →      RelativeLocator
+Limited Shadow DOM →      getShadowRoot()
+No DevTools API    →      DevTools/CDP
+Old waits          →      Duration
+Old Grid           →      New Grid architecture
+```
+
+API-level:
+
+```text
+WebDriver          → mostly same
+WebElement         → enhanced
+By                 → mostly same
+Actions            → enhanced
+ExpectedConditions → mostly same
+WebDriverWait      → Duration
+Capabilities       → Options
+ChromeDriver       → ChromiumDriver hierarchy
+```
+
+Locators:
+
+```text
+ID                 → SAME
+Name               → SAME
+Class              → SAME
+Tag                → SAME
+Link Text          → SAME
+Partial Link Text  → SAME
+CSS                → SAME
+XPath              → SAME
+Relative Locator   → NEW in Selenium 4
+```
+
+# Final Interview Statement
+
+Selenium 4 did not replace the core Selenium Java interfaces or classic locators. WebDriver, WebElement, SearchContext, By, XPath, CSS, etc. remain fundamentally the same. The major changes were W3C-only protocol, enhanced APIs, ChromiumDriver, Relative Locators, Shadow DOM support, Duration-based waits, Options-based capabilities, Selenium Manager, DevTools/CDP, BiDi support and the redesigned Grid.
+
+```
+```
